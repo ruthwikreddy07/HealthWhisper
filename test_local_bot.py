@@ -20,9 +20,12 @@ def main():
         # Convert to speech
         audio_url = text_to_speech(response)
 
-        # Open the audio file in default player or browser
-        audio_path = os.path.abspath(audio_url)
-        webbrowser.open(f"file://{audio_path}")
+        if audio_url:
+            # Open the audio file in default player or browser
+            audio_path = os.path.abspath(audio_url)
+            webbrowser.open(f"file://{audio_path}")
+        else:
+            print("⚠️ Speech generation bypassed or failed. Outputting text only.")
 
 if __name__ == "__main__":
     main()

@@ -12,9 +12,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from flask import Blueprint
-voice_handler = Blueprint('voice_handler', __name__)
+voice_bp = Blueprint('voice_bp', __name__)
 
-@voice_handler.route("/voice", methods=["POST"])
+@voice_bp.route("/voice", methods=["POST"])
 def voice():
     response = VoiceResponse()
     response.say("Please describe your symptoms after the beep.")
@@ -26,7 +26,7 @@ def voice():
     )
     return str(response)
 
-@voice_handler.route("/process", methods=["POST"])
+@voice_bp.route("/process", methods=["POST"])
 def process():
     recording_url = request.form["RecordingUrl"] + ".wav"
     print(f"🔊 Recording URL: {recording_url}")
@@ -53,9 +53,15 @@ def process():
             output_path
         ], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         print(f"🔄 Audio converted to: {output_path}")
-    except subprocess.CalledProcessError as e:
-        print("❌ FFmpeg conversion error:", e.stderr.decode())
-        return "Error processing audio", 500
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print("⚠️ FFmpeg conversion not available or failed, attempting to use original audio directly:", str(e))
+        import shutil
+        try:
+            shutil.copyfile(input_path, output_path)
+            print("ℹ️ Copied original WAV directly for transcription attempt.")
+        except Exception as copy_err:
+            print("❌ Failed to copy original audio file:", str(copy_err))
+            return "Error processing audio", 500
 
     # Transcribe and generate medical response
     try:

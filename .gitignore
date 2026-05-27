@@ -1,1 +1,6 @@
 .env
+.venv/
+__pycache__/
+*.pyc
+static/audio_*.wav
+static/audio_*.mp3
